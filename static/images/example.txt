@@ -1,0 +1,1 @@
+To jest przykładowy plik tekstowy. Zamień go na obraz np. example.jpg lub example.png, aby wyświetlić grafikę na stronie.

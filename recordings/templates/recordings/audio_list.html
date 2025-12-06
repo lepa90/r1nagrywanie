@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <title>Lista nagrań</title>
+</head>
+<body>
+    {% load static %}
+    <h1>Lista nagrań</h1>
+    <style>
+        body {
+            min-height: 100vh;
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #0f2027 0%, #2c7744 100%);
+            position: relative;
+            overflow-x: hidden;
+        }
+        .menu {
+            background: linear-gradient(90deg, #14532d 0%, #000 100%);
+            color: #d4ffd4;
+            padding: 18px 32px;
+            font-size: 1.2em;
+            letter-spacing: 2px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            border-radius: 0 0 32px 32px;
+            max-width: 600px;
+            margin: 0 auto 32px auto;
+            position: relative;
+            z-index: 2;
+            display: flex;
+            align-items: center;
+        }
+        .container {
+            max-width: 600px;
+            margin: 40px auto;
+            background: rgba(10,30,10,0.97);
+            border-radius: 12px;
+            box-shadow: 0 4px 24px rgba(0,0,0,0.18);
+            padding: 32px;
+            color: #eaffea;
+        }
+        button {
+            background: linear-gradient(90deg, #14532d 0%, #000 100%);
+            color: #d4ffd4;
+                    a, a:visited {
+                        color: #aaffaa;
+                        text-decoration: underline;
+                    }
+                    strong, h1, h2, h3, label {
+                        color: #baffb0;
+                    }
+                    em {
+                        color: #b0e6b0;
+                    }
+                    input[type="file"] {
+                        color: #eaffea;
+                    }
+            border: none;
+            padding: 8px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 1em;
+        }
+        button:hover {
+            background: linear-gradient(90deg, #2c7744 0%, #222 100%);
+        }
+    </style>
+    <div class="menu">Menu: <a href="/" style="color:#fff;text-decoration:underline; margin-left: 12px;">Strona główna</a></div>
+    <div class="container" style="position:relative;z-index:2;">
+    <h2>Wyślij nowe nagranie</h2>
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        <input type="file" name="audio_file" accept="audio/*" required>
+        <button type="submit">Wyślij</button>
+    </form>
+    {% if error %}
+        <div style="color: #c00; font-weight: bold; margin-top: 16px;">{{ error }}</div>
+    {% endif %}
+    {% if transcript %}
+        <h3>Transkrypcja:</h3>
+        <p>{{ transcript }}</p>
+    {% endif %}
+    <ul>
+        {% for recording in recordings %}
+            <li>
+                <audio controls src="{{ recording.audio_file.url }}"></audio><br>
+                <strong>Transkrypcja:</strong> {{ recording.transcript }}<br>
+                <em>{{ recording.created_at }}</em>
+                <form method="post" action="{% url 'recordings:delete_recording' recording.pk %}" style="display:inline; margin-left:12px;">
+                    {% csrf_token %}
+                    <button type="submit" style="background:#8b0000;">Usuń</button>
+                </form>
+            </li>
+        {% empty %}
+            <li>Brak nagrań.</li>
+        {% endfor %}
+    </ul>
+</body>
+</html>
